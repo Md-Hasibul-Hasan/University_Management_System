@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import RouterGuard from "@/components/auth/RouterGuard";
 import AppHeader from "@/components/sidebar/app-header";
 import AppFooter from "@/components/sidebar/app-footer";
@@ -42,6 +42,8 @@ export default function StudentLayout({ children }) {
   };
 
   const router = useRouter();
+  const pathname = usePathname();
+  const isMessagesPage = pathname === "/student/messages";
   const dispatch = useDispatch();
 
   const [modal, setModal] = useState(null);
@@ -138,7 +140,9 @@ export default function StudentLayout({ children }) {
   return (
     <RouterGuard roles={["student"]}>
       <TooltipProvider>
-        <SidebarProvider>
+        <SidebarProvider
+          data-portal-messages-layout={isMessagesPage ? "" : undefined}
+        >
           <AppSidebar
             logo={data.logo}
             sidebar_section={sidebar_section}
@@ -150,16 +154,21 @@ export default function StudentLayout({ children }) {
             <AppHeader />
             <main
               data-portal-content
-              className="min-w-0 flex-1"
+              className={`min-w-0 flex-1 ${isMessagesPage ? "flex min-h-0 flex-col" : ""}`}
             >
               <div
                 data-portal-page
-                className="mx-auto w-full min-w-0 max-w-8xl px-3 py-4 sm:px-5 sm:py-6 lg:px-6"
+                data-portal-chat-page={isMessagesPage ? "" : undefined}
+                className={`mx-auto w-full min-w-0 max-w-8xl ${
+                  isMessagesPage
+                    ? "flex min-h-0 flex-1 flex-col px-3 pt-4 pb-4 sm:px-5 sm:pt-6 sm:pb-6 lg:px-6"
+                    : "px-3 py-4 sm:px-5 sm:py-6 lg:px-6"
+                }`}
               >
                 {children}
               </div>
             </main>
-            <AppFooter />
+            {!isMessagesPage && <AppFooter />}
           </SidebarInset>
         </SidebarProvider>
       </TooltipProvider>
