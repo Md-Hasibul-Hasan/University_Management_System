@@ -5,3 +5,11 @@ from .marks_attendance import  StudentAssessmentMark, AttendanceSession, Student
 from .course_content import CourseMaterial, CourseMaterialFile, CourseAnnouncement, CourseAnnouncementFile, Assignment, AssignmentFile, AssignmentSubmission, AssignmentSubmissionFile
 from .features import Notification, Newsfeed, NewsfeedMedia, ComplainBox, ComplainBoxMedia, DashboardReminder
 from .result import StudentSemesterResult
+from .chat import (
+    ChatAttachment,
+    ChatBlock,
+    ChatConnection,
+    ChatPresence,
+    Conversation,
+    Message,
+)

@@ -3,6 +3,17 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from .views import *
+from .views.chat_views import (
+    ChatContactsView,
+    ChatConversationsView,
+    ChatConversationAttachmentsView,
+    ChatConversationBlockView,
+    ChatConversationDetailView,
+    ChatMarkReadView,
+    ChatMessageDetailView,
+    ChatMessageListCreateView,
+    ChatUnreadCountView,
+)
 
 router = DefaultRouter()
 
@@ -45,6 +56,36 @@ router.register("reminders", DashboardReminderViewSet, basename="reminder")
 
 
 urlpatterns = [
+
+    path("chat/contacts/", ChatContactsView.as_view(), name="chat-contacts"),
+    path("chat/conversations/", ChatConversationsView.as_view(), name="chat-conversations"),
+    path(
+        "chat/conversations/<int:conversation_id>/",
+        ChatConversationDetailView.as_view(),
+        name="chat-conversation-detail",
+    ),
+    path(
+        "chat/conversations/<int:conversation_id>/block/",
+        ChatConversationBlockView.as_view(),
+        name="chat-conversation-block",
+    ),
+    path(
+        "chat/conversations/<int:conversation_id>/messages/",
+        ChatMessageListCreateView.as_view(),
+        name="chat-messages",
+    ),
+    path(
+        "chat/conversations/<int:conversation_id>/attachments/",
+        ChatConversationAttachmentsView.as_view(),
+        name="chat-attachments",
+    ),
+    path(
+        "chat/conversations/<int:conversation_id>/read/",
+        ChatMarkReadView.as_view(),
+        name="chat-mark-read",
+    ),
+    path("chat/messages/<int:message_id>/", ChatMessageDetailView.as_view(), name="chat-message-detail"),
+    path("chat/unread-count/", ChatUnreadCountView.as_view(), name="chat-unread-count"),
 
     # auth done
     path('login/', LoginView.as_view(), name="login"),

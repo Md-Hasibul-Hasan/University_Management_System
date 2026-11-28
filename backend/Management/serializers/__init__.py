@@ -14,3 +14,11 @@ from .result_serializers import (
 	StudentProgressionRequestSerializer,
 	StudentDemotionRequestSerializer,
 )
+from .chat_serializers import (
+    ChatParticipantSerializer,
+    ChatMessageSerializer,
+    ChatConversationSerializer,
+    ChatConversationCreateSerializer,
+    ChatMessageCreateSerializer,
+    ChatSharedAttachmentSerializer,
+)

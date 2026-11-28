@@ -1,5 +1,7 @@
 from rest_framework.permissions import BasePermission
 
+from .services.chat_services import ChatServices
+
 
 class IsAdminUser(BasePermission):
     """Allow access to Admin users."""
@@ -156,4 +158,19 @@ class IsAdminOrTeacherOrStudent(BasePermission):
             user.is_staff
             or user.is_superuser
             or user.groups.filter(name__in=["Admin", "Teacher", "Student"]).exists()
+        )
+
+
+class IsChatUser(BasePermission):
+    """Allow authenticated active users to use chat."""
+
+    def has_permission(self, request, view):
+        return ChatServices.is_chat_user(request.user)
+
+    def has_object_permission(self, request, view, obj):
+        conversation = getattr(obj, "conversation", obj)
+        user_id = request.user.id
+        return (
+            conversation.user_one_id == user_id
+            or conversation.user_two_id == user_id
         )
