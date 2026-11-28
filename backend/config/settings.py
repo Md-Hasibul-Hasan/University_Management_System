@@ -132,9 +132,10 @@ DATABASES = {
     "default": env.db(
         "DATABASE_URL",
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=0,
     )
 }
+
+DATABASES["default"]["CONN_MAX_AGE"] = 0
 
 
 # Password validation
