@@ -190,11 +190,6 @@ export default function Page() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-muted-foreground">Department Head</label>
-                <CompactSelect value={String(form.is_head)} onChange={(value) => setForm((prev) => ({ ...prev, is_head: value === "true" }))} options={[{ value: "false", label: "No" }, { value: "true", label: "Yes" }]} />
-              </div>
-
-              <div>
                 <label className="mb-2 block text-sm font-medium text-muted-foreground">Department</label>
                 <CompactSelect value={form.department} onChange={(value) => setForm((prev) => ({ ...prev, department: value }))} placeholder="None" options={departments.map((d) => ({ value: d.id, label: d.name }))} />
               </div>
@@ -204,26 +199,34 @@ export default function Page() {
                 <CompactSelect value={form.designation} onChange={(value) => setForm((prev) => ({ ...prev, designation: value }))} options={designationOptions} />
               </div>
 
-              {isAdmin && (
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-muted-foreground">Admin Access</label>
-                  <CompactSelect
-                    value={String(form.is_admin)}
-                    onChange={(value) => setForm((prev) => ({ ...prev, is_admin: value === "true" }))}
-                    options={[{ value: "false", label: "Teacher" }, { value: "true", label: "Admin" }]}
-                  />
-                </div>
-              )}
-
               <div>
                 <label className="mb-2 block text-sm font-medium text-muted-foreground">Phone</label>
                 <Input value={form.phone} onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))} className="w-full" placeholder="Phone number" />
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label className="mb-2 block text-sm font-medium text-muted-foreground">Address</label>
                 <Input value={form.address} onChange={(e) => setForm((prev) => ({ ...prev, address: e.target.value }))} className="w-full" placeholder="Address" />
               </div>
+
+              <fieldset className="grid gap-4 rounded-xl border border-border p-4 sm:col-span-2 sm:grid-cols-2">
+                <legend className="px-2 text-sm font-semibold">Roles &amp; access</legend>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-muted-foreground">Department Head</label>
+                  <CompactSelect value={String(form.is_head)} onChange={(value) => setForm((prev) => ({ ...prev, is_head: value === "true" }))} options={[{ value: "false", label: "No" }, { value: "true", label: "Yes" }]} />
+                </div>
+
+                {isAdmin && (
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-muted-foreground">Admin Access</label>
+                    <CompactSelect
+                      value={String(form.is_admin)}
+                      onChange={(value) => setForm((prev) => ({ ...prev, is_admin: value === "true" }))}
+                      options={[{ value: "false", label: "Teacher" }, { value: "true", label: "Admin" }]}
+                    />
+                  </div>
+                )}
+              </fieldset>
 
               <div className="sm:col-span-2">
                 <Button type="submit" className="w-full gap-2" disabled={isSaving}>

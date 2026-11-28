@@ -169,6 +169,19 @@ You can deploy the Django backend to services like:
 - **PythonAnywhere** - Specific to Python applications
 - **DigitalOcean** - Virtual private server
 
+### Real-time Messaging
+
+Private user-to-user messaging uses Django Channels. Local development uses the in-memory
+channel layer; production deployments must configure `REDIS_URL` for cross-worker delivery.
+The Procfile starts Daphne as the ASGI server, so the deployment platform must support
+WebSocket connections over TLS. The messaging pages are available at
+`/student/messages` and `/teacher/messages`.
+Participants can block one another, delete a conversation and its messages for both users,
+and share multiple photos or documents (JPG/JPEG, PNG, GIF, WebP, AVIF, PDF, TXT, CSV,
+DOC/DOCX, XLS/XLSX, and PPT/PPTX formats are supported). The application does not impose
+a file-size cap; configure limits appropriate to the deployment's web server and storage
+provider. The conversation options menu includes shared-file browsing and chat search.
+
 ---
 
 ## 📝 Project Structure

@@ -346,3 +346,20 @@
     @apply font-sans;
   }
 }
+
+[data-portal-page] > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+[data-portal-page] > [class~="min-h-screen"] {
+  min-height: 0;
+}
+
+[data-portal-page] > * > .mx-auto[class*="max-w-"] {
+  width: 100%;
+  max-width: 100%;
+}

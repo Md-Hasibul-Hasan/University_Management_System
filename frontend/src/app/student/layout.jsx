@@ -8,23 +8,16 @@ import AppHeader from "@/components/sidebar/app-header";
 import AppFooter from "@/components/sidebar/app-footer";
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import {
-  AtSign,
-  Award,
   BookOpen,
-  BookOpenCheck,
-  BookMarked,
-  FolderOpen,
   GraduationCap,
-  IdCard,
   LayoutDashboard,
-  LibraryBig,
-  ShieldCheck,
   LockKeyhole,
   Mail,
   CircleUserIcon,
+  MessageCircle,
   MessageSquareWarning,
-  GraduationCapIcon,
-  UsersIcon
+  Newspaper,
+  Users,
 } from "lucide-react";
 
 import {
@@ -72,7 +65,8 @@ export default function StudentLayout({ children }) {
     section_title: "My Dashboard",
     section_items: [
       { title: "Dashboard", url: "/student/dashboard", icon: <LayoutDashboard /> },
-      { title: "News Feed", url: "/student/newsfeed", icon: <GraduationCapIcon /> },
+      { title: "News Feed", url: "/student/newsfeed", icon: <Newspaper /> },
+      { title: "Messages", url: "/student/messages", icon: <MessageCircle /> },
       { title: "Complain Box", url: "/student/complain-box", icon: <MessageSquareWarning /> },
     ],
   });
@@ -86,35 +80,35 @@ export default function StudentLayout({ children }) {
         icon: <GraduationCap />,
         isActive: false,
         items: [
-          { title: "First Semester", url: "/student/my-courses/1-1", icon: <BookOpenCheck /> },
-          { title: "Second Semester", url: "/student/my-courses/1-2", icon: <BookMarked /> },
+          { title: "First Semester", url: "/student/my-courses/1-1", icon: <BookOpen /> },
+          { title: "Second Semester", url: "/student/my-courses/1-2", icon: <BookOpen /> },
         ],
       },
       {
         title: "Second Year",
-        icon: <LibraryBig />,
+        icon: <GraduationCap />,
         isActive: false,
         items: [
-          { title: "First Semester", url: "/student/my-courses/2-1", icon: <BookOpenCheck /> },
-          { title: "Second Semester", url: "/student/my-courses/2-2", icon: <BookMarked /> },
+          { title: "First Semester", url: "/student/my-courses/2-1", icon: <BookOpen /> },
+          { title: "Second Semester", url: "/student/my-courses/2-2", icon: <BookOpen /> },
         ],
       },
       {
         title: "Third Year",
-        icon: <FolderOpen />,
+        icon: <GraduationCap />,
         isActive: false,
         items: [
-          { title: "First Semester", url: "/student/my-courses/3-1", icon: <BookOpenCheck /> },
-          { title: "Second Semester", url: "/student/my-courses/3-2", icon: <BookMarked /> },
+          { title: "First Semester", url: "/student/my-courses/3-1", icon: <BookOpen /> },
+          { title: "Second Semester", url: "/student/my-courses/3-2", icon: <BookOpen /> },
         ],
       },
       {
         title: "Fourth Year",
-        icon: <Award />,
+        icon: <GraduationCap />,
         isActive: false,
         items: [
-          { title: "First Semester", url: "/student/my-courses/4-1", icon: <BookOpenCheck /> },
-          { title: "Second Semester", url: "/student/my-courses/4-2", icon: <BookMarked /> },
+          { title: "First Semester", url: "/student/my-courses/4-1", icon: <BookOpen /> },
+          { title: "Second Semester", url: "/student/my-courses/4-2", icon: <BookOpen /> },
         ],
       },
     ],
@@ -125,8 +119,8 @@ export default function StudentLayout({ children }) {
   sidebar_section.push({
     section_title: "Teachers & Students",
     section_items: [
-      { title: "All Teachers", url: "/student/teachers", icon: <UsersIcon /> },
-      { title: "All Students", url: "/student/students", icon: <GraduationCapIcon /> },
+      { title: "All Teachers", url: "/student/teachers", icon: <Users /> },
+      { title: "All Students", url: "/student/students", icon: <GraduationCap /> },
     ],
   });
 
@@ -154,8 +148,16 @@ export default function StudentLayout({ children }) {
 
           <SidebarInset>
             <AppHeader />
-            <main className="p-4 sm:p-6">
-              {children}
+            <main
+              data-portal-content
+              className="min-w-0 flex-1"
+            >
+              <div
+                data-portal-page
+                className="mx-auto w-full min-w-0 max-w-8xl px-3 py-4 sm:px-5 sm:py-6 lg:px-6"
+              >
+                {children}
+              </div>
             </main>
             <AppFooter />
           </SidebarInset>

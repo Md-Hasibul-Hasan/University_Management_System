@@ -13,14 +13,15 @@ import {
   CalendarDaysIcon,
   CalendarRangeIcon,
   CircleUserIcon,
-  ClipboardListIcon,
   FileClockIcon,
   FolderKanbanIcon,
   GraduationCapIcon,
-  KeyRoundIcon,
   LandmarkIcon,
   LayersIcon,
   LayoutDashboardIcon,
+  LockKeyhole,
+  Mail,
+  MessageCircle,
   MessageSquareWarningIcon,
   NewspaperIcon,
   SchoolIcon,
@@ -29,9 +30,6 @@ import {
   UserCheckIcon,
   UserPlusIcon,
   UsersIcon,
-  LinkIcon,
-  Mail,
-  LockKeyhole,
   Settings2Icon,
 
 } from "lucide-react";
@@ -112,9 +110,10 @@ export default function TeacherLayout({ children }) {
     section_title: "My Dashboard",
     section_items: [
       { title: "Dashboard", url: "/teacher/dashboard", icon: <LayoutDashboardIcon /> },
-      { title: "My Courses", url: "/teacher/my-courses", icon: <BookOpenIcon /> },
       { title: "News Feed", url: "/teacher/newsfeed", icon: <NewspaperIcon /> },
+      { title: "Messages", url: "/teacher/messages", icon: <MessageCircle /> },
       { title: "Complain Box", url: "/teacher/complain-box", icon: <MessageSquareWarningIcon /> },
+      { title: "My Courses", url: "/teacher/my-courses", icon: <BookOpenIcon /> },
     ],
   });
 
@@ -201,8 +200,16 @@ export default function TeacherLayout({ children }) {
 
           <SidebarInset>
             <AppHeader />
-            <main className="p-4 sm:p-6">
-              {children}
+            <main
+              data-portal-content
+              className="min-w-0 flex-1"
+            >
+              <div
+                data-portal-page
+                className="mx-auto w-full min-w-0 max-w-7xl px-3 py-4 sm:px-5 sm:py-6 lg:px-6"
+              >
+                {children}
+              </div>
             </main>
             <AppFooter />
           </SidebarInset>
