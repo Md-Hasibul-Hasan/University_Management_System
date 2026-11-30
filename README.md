@@ -44,6 +44,66 @@ A comprehensive full-stack application for managing university operations includ
 
 ## 📦 Installation & Setup
 
+### Run with Docker
+
+Prerequisites: Docker Desktop (or Docker Engine) with the Compose plugin.
+
+Docker Compose starts the frontend, backend, and Redis. By default, the backend
+uses SQLite in a named volume, so no database server is required. Create the
+backend settings file and the Compose environment file from their safe
+templates:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+Copy-Item .env.example .env
+```
+
+To use a local PostgreSQL or MySQL server instead, set `DATABASE_URL` in the
+root `.env` to its URL and use `host.docker.internal` as the host (for example,
+`postgresql://user:password@host.docker.internal:5432/database` or
+`mysql://user:password@host.docker.internal:3306/database`). Configure the
+server to accept connections from Docker Desktop. The URL scheme selects the
+database backend; SQLite, PostgreSQL, and MySQL are supported.
+
+For a hosted database, set the provider's `DATABASE_URL` in the deployment
+environment (or the root `.env` when running Compose against it). The backend
+uses that URL directly, including URLs supplied by Heroku. Do not commit real
+database credentials. In production, `DATABASE_URL` is required; SQLite is
+only the local fallback.
+
+Then, from the repository root, build and start the frontend, Django API, and
+Redis:
+
+```bash
+docker compose up --build
+```
+
+Open the frontend at `http://localhost:3000`. The API is at
+`http://localhost:8000`, with Swagger at `http://localhost:8000/api/swagger`.
+The backend runs database migrations and collects static files when it starts.
+The SQLite database (when selected), uploaded media, and collected static files
+are stored in named Docker volumes and survive container restarts. If
+`backend/.env` exists, Compose mounts it read-only at runtime, without copying
+secrets into the image. `REDIS_URL` is provided by Compose to connect Django
+Channels to the Redis container.
+
+To stop the services, press `Ctrl+C` and run:
+
+```bash
+docker compose down
+```
+
+To remove the SQLite database, uploaded files, and collected static files as
+well, run `docker compose down --volumes` (this permanently deletes Docker
+volume data; an external database is not removed).
+This Compose setup is for local development, not production deployment. The
+frontend API URL is baked into the image at build time; set
+`NEXT_PUBLIC_API_URL` in a root `.env` file if you need to change it.
+To access the app from another device on your network, set
+`DOCKER_BIND_ADDRESS=0.0.0.0` and `NEXT_PUBLIC_API_URL` to this computer's LAN
+address in the root `.env`, then rebuild. Also allow that address in the
+backend's `ALLOWED_HOSTS` and `FRONTEND_URL` settings.
+
 ### Prerequisites
 - **Node.js** (v18+) and npm/yarn
 - **Python** (v3.8+) and pip/uv

@@ -19,6 +19,7 @@ import {
   Reply,
   Search,
   Send,
+  ShieldAlert,
   Trash2,
   X,
 } from "lucide-react";
@@ -163,6 +164,7 @@ function MessageStatus({ message }) {
 function MessageBubble({
   message,
   isMine,
+  isChatBlocked = false,
   isSearchTarget = false,
   onReply,
   onStartEdit,
@@ -216,7 +218,7 @@ function MessageBubble({
     if (!trigger) return;
 
     const menuWidth = 176;
-    const menuHeight = isMine && !message.is_deleted ? 180 : 80;
+    const menuHeight = isMine && !isChatBlocked && !message.is_deleted ? 180 : 80;
     const topBelow = trigger.bottom + 4;
     const top = topBelow + menuHeight <= window.innerHeight - 8
       ? topBelow
@@ -354,7 +356,7 @@ function MessageBubble({
                   <Info className="h-4 w-4 shrink-0" />
                   Message info
                 </button>
-                {!message.is_deleted && (
+                {!isChatBlocked && !message.is_deleted && (
                   <button
                     type="button"
                     className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
@@ -367,7 +369,7 @@ function MessageBubble({
                     Reply
                   </button>
                 )}
-                {isMine && !message.is_deleted && (
+                {isMine && !isChatBlocked && !message.is_deleted && (
                   <>
                     <div className="my-1 border-t border-border" />
                     <button
@@ -726,6 +728,16 @@ export default function ChatPage() {
           )
         ) {
           invalidateChatData(conversationId);
+        }
+        if (
+          payload.event === "block_status" &&
+          payload.is_blocked &&
+          selectedIdRef.current === conversationId
+        ) {
+          setEditingMessageId(null);
+          setDraft(draftBeforeEditRef.current);
+          setReplyTarget(null);
+          setSelectedFiles([]);
         }
         if (
           payload.event === "conversation_deleted" &&
@@ -1094,6 +1106,7 @@ export default function ChatPage() {
   };
 
   const startEditing = (message) => {
+    if (isChatBlocked) return;
     draftBeforeEditRef.current = draft;
     setEditingMessageId(message.id);
     setReplyTarget(null);
@@ -1102,6 +1115,7 @@ export default function ChatPage() {
   };
 
   const startReplying = (message) => {
+    if (isChatBlocked) return;
     cancelEditing();
     setReplyTarget(message);
     setChatError("");
@@ -1121,7 +1135,7 @@ export default function ChatPage() {
     if (
       (!content && !selectedFiles.length) ||
       !selectedId ||
-      (isChatBlocked && !editingMessageId) ||
+      isChatBlocked ||
       sendMessageState.isLoading ||
       editMessageState.isLoading
     ) return;
@@ -1171,6 +1185,7 @@ export default function ChatPage() {
   };
 
   const saveEditedMessage = async (messageId) => {
+    if (isChatBlocked) return;
     const content = draft.trim();
     if (!content) return;
     try {
@@ -1230,6 +1245,12 @@ export default function ChatPage() {
           ? { ...previous, is_blocked_by_me: blocked }
           : previous,
       );
+      if (blocked && selectedId === conversation.id) {
+        setEditingMessageId(null);
+        setDraft(draftBeforeEditRef.current);
+        setReplyTarget(null);
+        setSelectedFiles([]);
+      }
       setConversationActionError("");
     } catch (error) {
       setConversationActionError(
@@ -1840,6 +1861,7 @@ export default function ChatPage() {
                         key={message.id}
                         message={message}
                         isMine={message.sender_id === user?.id}
+                        isChatBlocked={isChatBlocked}
                         isSearchTarget={
                           String(highlightedMessageId) === String(message.id)
                         }
@@ -1869,13 +1891,49 @@ export default function ChatPage() {
               </div>
 
               <div className="shrink-0 border-t border-border/70 bg-card/85 p-3 backdrop-blur sm:px-5">
-                {isChatBlocked && (
-                  <p className="mb-2 rounded-xl border border-border bg-muted/70 px-3 py-2 text-xs text-muted-foreground">
-                    {selectedConversation.is_blocked_by_me
-                      ? "You blocked this user. Unblock them to send messages."
-                      : "This user blocked you. You cannot send messages."}
-                  </p>
-                )}
+                {isChatBlocked ? (
+                  <div
+                    role="status"
+                    className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 sm:items-center sm:px-4"
+                  >
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400">
+                      <ShieldAlert className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold">
+                        {selectedConversation.is_blocked_by_me
+                          ? `You blocked ${participant?.name ?? "this user"}`
+                          : `${participant?.name ?? "This user"} blocked you`}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {selectedConversation.is_blocked_by_me
+                          ? "Messaging is paused. You can’t send, reply to, or edit messages until you unblock them."
+                          : "Messaging is paused. You can’t send, reply to, or edit messages while this block is active."}
+                      </p>
+                      {conversationActionError && (
+                        <p role="alert" className="mt-1 text-xs text-destructive">
+                          {conversationActionError}
+                        </p>
+                      )}
+                    </div>
+                    {selectedConversation.is_blocked_by_me && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="shrink-0 border-amber-500/30 bg-background/80 hover:bg-amber-500/10"
+                        disabled={chatBlockState.isLoading}
+                        onClick={() => handleBlockToggle(selectedConversation)}
+                      >
+                        {chatBlockState.isLoading ? (
+                          <Loader2 className="animate-spin" />
+                        ) : null}
+                        Unblock
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <>
                 {chatError && (
                   <p role="alert" className="mb-2 text-sm text-destructive">
                     {chatError}
@@ -1897,7 +1955,7 @@ export default function ChatPage() {
                     </Button>
                   </div>
                 )}
-                {!editingMessageId && replyingTo && (
+                {!isChatBlocked && !editingMessageId && replyingTo && (
                   <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-3 py-2">
                     <div className="min-w-0 border-l-2 border-primary pl-2">
                       <p className="text-xs font-medium">
@@ -1982,7 +2040,7 @@ export default function ChatPage() {
                   <textarea
                     ref={messageInputRef}
                     value={draft}
-                    disabled={isChatBlocked && !editingMessageId}
+                    disabled={isChatBlocked}
                     onChange={(event) => {
                       if (editingMessageId) setDraft(event.target.value);
                       else handleDraftChange(event.target.value);
@@ -2021,7 +2079,7 @@ export default function ChatPage() {
                     className="h-11 w-11 shrink-0 rounded-xl shadow-sm"
                     disabled={
                       (!draft.trim() && !selectedFiles.length) ||
-                      (isChatBlocked && !editingMessageId) ||
+                      isChatBlocked ||
                       sendMessageState.isLoading ||
                       (editingMessageId && editMessageState.isLoading)
                     }
@@ -2036,6 +2094,8 @@ export default function ChatPage() {
                     )}
                   </Button>
                 </form>
+                  </>
+                )}
               </div>
             </>
           ) : selectedId ? (

@@ -407,6 +407,8 @@ class ChatServices:
     def edit_message(cls, message, user, content):
         if message.sender_id != user.id:
             raise PermissionDenied("You can only edit your own messages.")
+        if cls.is_blocked_between(message.conversation, user):
+            raise PermissionDenied("Messages cannot be edited while this conversation is blocked.")
         if message.deleted_at:
             raise ValidationError({"content": "Deleted messages cannot be edited."})
         message.content = content

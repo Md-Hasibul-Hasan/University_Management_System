@@ -333,7 +333,7 @@ class ChatApiTests(TestCase):
 
     def test_blocking_prevents_messages_in_both_directions_until_unblocked(self):
         conversation_id = self.create_conversation()
-        self.client.post(
+        original = self.client.post(
             reverse("chat-messages", args=[conversation_id]),
             {"content": "Before blocking"},
             format="json",
@@ -358,12 +358,21 @@ class ChatApiTests(TestCase):
         self.assertTrue(teacher_conversations.data[0]["is_blocked_by_them"])
         blocked_from_teacher = self.client.post(
             reverse("chat-messages", args=[conversation_id]),
-            {"content": "Blocked"},
+            {"content": "Blocked reply", "reply_to_id": original.data["id"]},
             format="json",
         )
         self.assertEqual(blocked_from_teacher.status_code, 403)
 
         self.client.force_authenticate(user=self.student_user)
+        blocked_edit = self.client.patch(
+            reverse("chat-message-detail", args=[original.data["id"]]),
+            {"content": "Edited while blocked"},
+            format="json",
+        )
+        self.assertEqual(blocked_edit.status_code, 403)
+        original_message = Message.objects.get(pk=original.data["id"])
+        self.assertEqual(original_message.content, "Before blocking")
+
         blocked_from_student = self.client.post(
             reverse("chat-messages", args=[conversation_id]),
             {"content": "Also blocked"},
@@ -382,6 +391,13 @@ class ChatApiTests(TestCase):
             format="json",
         )
         self.assertEqual(allowed_after_unblock.status_code, 201)
+        self.client.force_authenticate(user=self.student_user)
+        editable_after_unblock = self.client.patch(
+            reverse("chat-message-detail", args=[original.data["id"]]),
+            {"content": "Edited after unblocking"},
+            format="json",
+        )
+        self.assertEqual(editable_after_unblock.status_code, 200)
 
     def test_message_accepts_multiple_attachments_and_deletes_files_with_conversation(self):
         conversation_id = self.create_conversation()

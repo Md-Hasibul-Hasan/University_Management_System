@@ -10,7 +10,7 @@ from django.core.exceptions import ImproperlyConfigured
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 env = environ.Env()
-env.read_env(BASE_DIR / '.env', overwrite=True)
+env.read_env(BASE_DIR / '.env')
 
 
 SECRET_KEY = env('SECRET_KEY', default='django-insecure-pekc0$loj-k$^-m1(4ouk%jln)z)u66^_1x1q@6wo(g0@z#jg^')
@@ -128,12 +128,13 @@ else:
 #     )
 # }
 
-DATABASES = {
-    "default": env.db(
-        "DATABASE_URL",
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-    )
-}
+DATABASE_URL = env("DATABASE_URL", default="").strip()
+if not DATABASE_URL:
+    if not DEBUG:
+        raise ImproperlyConfigured("DATABASE_URL is required when DEBUG is False.")
+    DATABASE_URL = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+
+DATABASES = {"default": env.db_url_config(DATABASE_URL)}
 
 DATABASES["default"]["CONN_MAX_AGE"] = 0
 
@@ -316,6 +317,6 @@ else:
     }
 
 
-django_heroku.settings(locals())
+django_heroku.settings(locals(), databases=False)
 
 
