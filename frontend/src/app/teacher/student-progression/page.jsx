@@ -222,6 +222,7 @@ export default function Page() {
                     <th className="px-4 py-4 text-left align-middle text-sm font-semibold text-muted-foreground">Session</th>
                     <th className="px-4 py-4 text-left align-middle text-sm font-semibold text-muted-foreground">Year & Semester</th>
                     <th className="px-4 py-4 text-left align-middle text-sm font-semibold text-muted-foreground">GPA</th>
+                    <th className="px-4 py-4 text-left align-middle text-sm font-semibold text-muted-foreground">CGPA</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -237,6 +238,13 @@ export default function Page() {
                           <span className={`inline-flex rounded-md px-2 py-0.5 text-sm font-semibold ${gpaHighlightClass(student.current_semester_gpa)}`}>{Number(student.current_semester_gpa).toFixed(2)}</span>
                         ) : (
                           <span className="inline-flex rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">Not published</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 text-sm align-middle">
+                        {student.cgpa != null && Number.isFinite(Number(student.cgpa)) ? (
+                          <span className={`inline-flex rounded-md px-2 py-0.5 text-sm font-semibold ${gpaHighlightClass(student.cgpa)}`}>{Number(student.cgpa).toFixed(2)}</span>
+                        ) : (
+                          <span className="text-muted-foreground">-</span>
                         )}
                       </td>
                     </tr>

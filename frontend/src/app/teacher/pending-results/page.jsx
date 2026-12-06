@@ -48,7 +48,11 @@ export default function Page() {
     setPublishError("");
     setIsLoadingPreview(true);
     try {
-      const result = await calculate({ session: item.session, year_semester: item.year_semester }).unwrap();
+      const result = await calculate({
+        department: item.department,
+        session: item.session,
+        year_semester: item.year_semester,
+      }).unwrap();
       const data = result?.data?.data ?? result?.data ?? result;
       setPreview(normalizeList(data.results));
     } catch (err) {
@@ -69,7 +73,11 @@ export default function Page() {
     if (!selected) return;
     setPublishError("");
     try {
-      await publish({ session: selected.session, year_semester: selected.year_semester }).unwrap();
+      await publish({
+        department: selected.department,
+        session: selected.session,
+        year_semester: selected.year_semester,
+      }).unwrap();
       setPreview(null);
       setSelected(null);
       refetch();
@@ -83,7 +91,9 @@ export default function Page() {
       <div className="mx-auto max-w-7xl">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-foreground">Pending Semester Results</h1>
-          <p className="mt-1 text-muted-foreground">Semester results ready to be reviewed and published for your department.</p>
+          <p className="mt-1 text-muted-foreground">
+            Semester results ready to be reviewed and published for your department.
+          </p>
         </div>
 
         {selected ? (
@@ -98,7 +108,9 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">
-                  {formatValue(selected.session_name)} <span className="mx-1">&middot;</span> {formatValue(selected.year_semester_name)}
+                  {formatValue(selected.department_name)} <span className="mx-1">&middot;</span>{" "}
+                  {formatValue(selected.session_name)} <span className="mx-1">&middot;</span>{" "}
+                  {formatValue(selected.year_semester_name)}
                 </p>
               </div>
             </div>
@@ -203,6 +215,7 @@ export default function Page() {
               <table className="w-full min-w-max">
                 <thead className="bg-muted/50">
                   <tr>
+                    <th className="px-6 py-4 text-left text-sm font-semibold text-muted-foreground">Department</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-muted-foreground">Session</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold text-muted-foreground">Year &amp; Semester</th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-muted-foreground">Actions</th>
@@ -210,7 +223,10 @@ export default function Page() {
                 </thead>
                 <tbody>
                   {pending.map((item) => (
-                    <tr key={`${item.session}-${item.year_semester}`} className="border-t border-border transition hover:bg-accent/50">
+                    <tr key={`${item.department}-${item.session}-${item.year_semester}`} className="border-t border-border transition hover:bg-accent/50">
+                      <td className="px-6 py-4">
+                        <p className="font-medium text-foreground">{formatValue(item.department_name)}</p>
+                      </td>
                       <td className="px-6 py-4">
                         <p className="font-medium text-foreground">{formatValue(item.session_name)}</p>
                       </td>

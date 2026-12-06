@@ -132,7 +132,7 @@ export default function Page() {
   const [search, setSearch] = useState("");
   const [ordering, setOrdering] = useState("-created_at");
   const [page, setPage] = useState(1);
-  const [records, setRecords] = useState(5);
+  const [records, setRecords] = useState(10);
   const [filterStatus, setFilterStatus] = useState("running");
   const [filterType, setFilterType] = useState("course_teacher");
 
@@ -303,7 +303,7 @@ export default function Page() {
             records={records}
             setRecords={setRecords}
             setPage={setPage}
-            maxRecords={10}
+            maxRecords={500}
           />
         </div>
       </div>

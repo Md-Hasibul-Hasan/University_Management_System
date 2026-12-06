@@ -1,5 +1,7 @@
 import json
 import os
+import random
+from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
 
@@ -19,6 +21,7 @@ from Management.models import (
     Groups,
     Session,
     SessionCourse,
+    SessionCourseTeacher,
     Student,
     StudentCourse,
     Teacher,
@@ -26,6 +29,7 @@ from Management.models import (
     YearSemester,
 )
 from Management.services.student_services import StudentServices
+from Management.services.marks_attendance_services import Marks_Attendance_Services
 
 
 COURSES_FILE = Path(__file__).with_name("courses.json")
@@ -208,10 +212,10 @@ def ensure_student_course_enrollments(student, session_courses):
 
 
 def seed_student(
-    session_no=1,
-    department_id=2,
+    session_no=2,
+    department_id=1,
     year_semester_id=1,
-    student_count=20,
+    student_count=10,
     password=None,
 ):
     if student_count < 1:
@@ -354,6 +358,240 @@ def seed_course_assessments():
     return created_count, existing_count
 
 
+def assign_course_teachers(
+    session_no=2,
+    year_semester_id=1,
+    department_id=1,
+    course_teacher_name="admin",
+    external_teacher_name="cseteacher1",
+):
+    session = Session.objects.filter(session_no=session_no).first()
+    if session is None:
+        raise ValueError(f"No session found with session number {session_no}.")
+
+    year_semester = YearSemester.objects.filter(pk=year_semester_id).first()
+    if year_semester is None:
+        raise ValueError(f"No year/semester found with ID {year_semester_id}.")
+
+    department = Department.objects.filter(pk=department_id).first()
+    if department is None:
+        raise ValueError(f"No department found with ID {department_id}.")
+
+    def get_teacher(name, assignment_label):
+        matching_teachers = list(
+            Teacher.objects.select_related("user").filter(user__name=name)[:2]
+        )
+        if not matching_teachers:
+            raise ValueError(
+                f"No teacher profile found with name {name!r} "
+                f"for {assignment_label}."
+            )
+        if len(matching_teachers) > 1:
+            raise ValueError(
+                f"Multiple teacher profiles found with name {name!r}; "
+                "use unique teacher names."
+            )
+        return matching_teachers[0]
+
+    course_teacher = get_teacher(course_teacher_name, "course teacher assignment")
+    external_teacher = get_teacher(external_teacher_name, "external teacher assignment")
+    if course_teacher.id == external_teacher.id:
+        raise ValueError("Course teacher and external teacher must be different.")
+
+    session_courses = list(
+        SessionCourse.objects.filter(
+            session=session,
+            course__year_semester=year_semester,
+            course__department=department,
+        ).select_related("course")
+    )
+    if not session_courses:
+        raise RuntimeError(
+            f"No courses found for session {session_no} and "
+            f"year/semester ID {year_semester_id} in department ID {department_id}."
+        )
+
+    assignments = (
+        (course_teacher, SessionCourseTeacher.Type.COURSE_TEACHER),
+        (external_teacher, SessionCourseTeacher.Type.EXTERNAL_TEACHER),
+    )
+    created_count = 0
+    updated_count = 0
+    existing_count = 0
+    status_updated_count = 0
+
+    with transaction.atomic():
+        for session_course in session_courses:
+            for teacher, assignment_type in assignments:
+                assignment, created = SessionCourseTeacher.objects.get_or_create(
+                    session_course=session_course,
+                    teacher=teacher,
+                    defaults={"type": assignment_type},
+                )
+                if created:
+                    created_count += 1
+                elif assignment.type != assignment_type:
+                    assignment.type = assignment_type
+                    assignment.save(update_fields=["type", "updated_at"])
+                    updated_count += 1
+                else:
+                    existing_count += 1
+
+            if session_course.status != SessionCourse.Status.RUNNING:
+                session_course.status = SessionCourse.Status.RUNNING
+                session_course.save(update_fields=["status", "updated_at"])
+                status_updated_count += 1
+
+    print(
+        f"Assigned teachers to {len(session_courses)} courses; "
+        f"created {created_count}, updated {updated_count}, "
+        f"already correct {existing_count}; marked "
+        f"{status_updated_count} session courses as running."
+    )
+    return created_count, updated_count, existing_count
+
+
+def seed_student_marks(session_no=2, dept_id=1, year_sem_id=1):
+    session = Session.objects.filter(session_no=session_no).first()
+    if session is None:
+        raise ValueError(f"No session found with session number {session_no}.")
+
+    department = Department.objects.filter(pk=dept_id).first()
+    if department is None:
+        raise ValueError(f"No department found with ID {dept_id}.")
+
+    year_semester = YearSemester.objects.filter(pk=year_sem_id).first()
+    if year_semester is None:
+        raise ValueError(f"No year/semester found with ID {year_sem_id}.")
+
+    session_courses = list(
+        SessionCourse.objects.filter(
+            session=session,
+            course__department=department,
+            course__year_semester=year_semester,
+        )
+        .select_related("course")
+        .prefetch_related(
+            "student_courses",
+            "assessments",
+            "teacher_assignments__teacher__user",
+        )
+    )
+    if not session_courses:
+        raise RuntimeError(
+            f"No courses found for session {session_no}, department ID {dept_id}, "
+            f"and year/semester ID {year_sem_id}."
+        )
+
+    plans = []
+    for session_course in session_courses:
+        student_courses = list(session_course.student_courses.all())
+        assessments = list(session_course.assessments.all())
+        assignments = list(session_course.teacher_assignments.all())
+        course_teachers = [
+            assignment
+            for assignment in assignments
+            if assignment.type == SessionCourseTeacher.Type.COURSE_TEACHER
+        ]
+        external_teachers = [
+            assignment
+            for assignment in assignments
+            if assignment.type == SessionCourseTeacher.Type.EXTERNAL_TEACHER
+        ]
+
+        if not student_courses:
+            raise RuntimeError(
+                f"No student enrollments found for {session_course.course.code}."
+            )
+        if not assessments:
+            raise RuntimeError(
+                f"No assessments found for {session_course.course.code}; "
+                "seed course assessments first."
+            )
+        if not any(
+            assessment.assessment_type == CourseAssessment.AssessmentType.FINAL
+            for assessment in assessments
+        ):
+            raise RuntimeError(
+                f"No final assessment found for {session_course.course.code}."
+            )
+        if not course_teachers or not external_teachers:
+            raise RuntimeError(
+                f"{session_course.course.code} must have both a course teacher "
+                "and an external teacher assigned."
+            )
+
+        plans.append(
+            (
+                session_course,
+                student_courses,
+                assessments,
+                assignments,
+                course_teachers,
+                external_teachers,
+            )
+        )
+
+    marks_saved = 0
+    teacher_results_submitted = 0
+    course_results_published = 0
+
+    with transaction.atomic():
+        for (
+            session_course,
+            student_courses,
+            assessments,
+            assignments,
+            course_teachers,
+            external_teachers,
+        ) in plans:
+            for assessment in assessments:
+                teachers = course_teachers
+                if assessment.assessment_type == CourseAssessment.AssessmentType.FINAL:
+                    teachers = course_teachers + external_teachers
+
+                for assignment in teachers:
+                    max_marks_in_cents = int(assessment.max_marks * 100)
+                    marks_data = [
+                        {
+                            "student_course": student_course.id,
+                            "marks": Decimal(
+                                random.randint(0, max_marks_in_cents)
+                            ) / Decimal("100"),
+                        }
+                        for student_course in student_courses
+                    ]
+                    Marks_Attendance_Services.save_marks(
+                        assessment=assessment,
+                        marks_data=marks_data,
+                        teacher=assignment.teacher,
+                        entered_by=assignment.teacher.user,
+                    )
+                    marks_saved += len(marks_data)
+
+            for assignment in assignments:
+                assignment.result_published = True
+                assignment.save(update_fields=["result_published"])
+                teacher_results_submitted += 1
+
+            if assignments and all(
+                assignment.result_published for assignment in assignments
+            ):
+                session_course.publish_course_result = True
+                session_course.status = SessionCourse.Status.COMPLETED
+                session_course.save(
+                    update_fields=["publish_course_result", "status", "updated_at"]
+                )
+                course_results_published += 1
+
+    print(
+        f"Saved/updated {marks_saved} random student marks and submitted "
+        f"{teacher_results_submitted} teacher results across {len(session_courses)} "
+        f"courses; published {course_results_published} course results."
+    )
+    return marks_saved
+
+
 def main():
     actions = {
         "1": ("Export courses", export_courses),
@@ -361,6 +599,8 @@ def main():
         "3": ("Seed teachers", seed_teachers),
         "4": ("Seed students", seed_student),
         "5": ("Seed course assessments", seed_course_assessments),
+        "6": ("Assign course teachers", assign_course_teachers),
+        "7": ("Seed student marks", seed_student_marks),
     }
 
     print("Choose a function to run:")
@@ -381,4 +621,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

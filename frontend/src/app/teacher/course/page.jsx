@@ -68,9 +68,30 @@ function CourseSelect({ value, onChange, placeholder, options, disabled = false 
 export default function Page() {
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
+  const [yearSemester, setYearSemester] = useState("");
   const [ordering, setOrdering] = useState("-created_at");
   const [page, setPage] = useState(1);
   const [records, setRecords] = useState(5);
+  const updateSearch = (value) => {
+    setSearch(value);
+    setPage(1);
+  };
+  const updateDepartment = (value) => {
+    setDepartment(value);
+    setPage(1);
+  };
+  const updateYearSemester = (value) => {
+    setYearSemester(value);
+    setPage(1);
+  };
+  const updateOrdering = (value) => {
+    setOrdering(value);
+    setPage(1);
+  };
+  const updateRecords = (value) => {
+    setRecords(value);
+    setPage(1);
+  };
   const [form, setForm] = useState({
     id: null,
     code: "",
@@ -89,7 +110,7 @@ export default function Page() {
     isLoading,
     isFetching,
     refetch,
-  } = useGetCoursesQuery({ search, department, ordering, page, records });
+  } = useGetCoursesQuery({ search, department, year_semester: yearSemester, ordering, page, records });
 
   const { data: departmentsResponse, isLoading: isLoadingDepartments } =
     useGetDepartmentsQuery({ ordering: "name", page: 1, records: 10 });
@@ -107,10 +128,6 @@ export default function Page() {
   const count = coursesResponse?.data?.count ?? coursesResponse?.count ?? courses.length;
   const totalPages = Math.ceil(count / records);
   const submitting = isCreating || isUpdating;
-
-  useEffect(() => {
-    setPage(1);
-  }, [search, department, ordering, records]);
 
   useEffect(() => {
     if (!message && !error) return;
@@ -329,21 +346,31 @@ export default function Page() {
             <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
               <DataTableToolbar
                 search={search}
-                setSearch={setSearch}
+                setSearch={updateSearch}
                 filters={[
                   {
                     key: "department",
                     label: "Department",
                     value: department,
-                    setValue: setDepartment,
+                    setValue: updateDepartment,
                     options: departments.map((d) => ({
                       value: String(d.id),
                       label: d.name,
                     })),
                   },
+                  {
+                    key: "year_semester",
+                    label: "Year & Semester",
+                    value: yearSemester,
+                    setValue: updateYearSemester,
+                    options: yearSemesters.map((item) => ({
+                      value: String(item.id),
+                      label: `${ordinalToNumber(item.year)} - ${ordinalToNumber(item.semester)}`,
+                    })),
+                  },
                 ]}
                 ordering={ordering}
-                setOrdering={setOrdering}
+                setOrdering={updateOrdering}
                 searchPlaceholder="Search courses..."
                 count={count}
                 countLabel="Courses"
@@ -448,7 +475,7 @@ export default function Page() {
                 page={page}
                 totalPages={totalPages}
                 records={records}
-                setRecords={setRecords}
+                setRecords={updateRecords}
                 setPage={setPage}
                 maxRecords={10}
               />

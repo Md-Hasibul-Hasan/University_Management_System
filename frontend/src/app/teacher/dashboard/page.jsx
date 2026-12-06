@@ -31,7 +31,6 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import CompactSelect from "@/components/ui/compact-select";
 import DashboardCalendar from "@/components/features/dashboard-calendar";
-import { polyFit } from "@/lib/curve-fit";
 import {
   Tooltip as UiTooltip,
   TooltipContent,
@@ -212,8 +211,7 @@ export default function TeacherDashboardPage() {
 
   // Students whose semester result is published. A student's status becomes
   // completed/failed only once the semester result is published, so this is the
-  // "after publishing" gate. Ordered by grade point so the fitted curve reads as
-  // a smooth performance distribution.
+  // "after publishing" gate. Keep the chart in ascending student-ID order.
   const perfStudents = useMemo(
     () =>
       normalizeList(perfResp)
@@ -225,32 +223,26 @@ export default function TeacherDashboardPage() {
         )
         .map((student) => ({ ...student, gradePoint: Number(student.grade_point) }))
         .filter((student) => !Number.isNaN(student.gradePoint))
-        .sort((a, b) => a.gradePoint - b.gradePoint),
+        .sort((a, b) =>
+          String(a.student_id || "").localeCompare(
+            String(b.student_id || ""),
+            undefined,
+            { numeric: true, sensitivity: "base" }
+          )
+        ),
     [perfResp]
   );
-
-  // Least-squares quadratic fitted through all students' grade points (the "curve").
-  const perfFit = useMemo(() => {
-    if (perfStudents.length < 3) return null;
-    return polyFit(
-      perfStudents.map((student, index) => ({ x: index + 1, y: student.gradePoint })),
-      2
-    );
-  }, [perfStudents]);
 
   const perfChartData = useMemo(
     () =>
       perfStudents.map((student, index) => ({
         x: index + 1,
         gradePoint: student.gradePoint,
-        fit: perfFit
-          ? Math.max(0, Math.min(4, Math.round(perfFit.predict(index + 1) * 100) / 100))
-          : null,
         name: student.student_name || "Student",
         sid: student.student_id || "",
         grade: student.letter_grade || "",
       })),
-    [perfStudents, perfFit]
+    [perfStudents]
   );
 
   const perfAverage = perfStudents.length
@@ -410,6 +402,9 @@ export default function TeacherDashboardPage() {
         ))}
       </div>
 
+
+ #### Here i want to show routine dept wise.. only admin can change or edit routine of any dept..
+
       {/* Calendar & charts */}
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Calendar & reminders */}
@@ -422,7 +417,7 @@ export default function TeacherDashboardPage() {
               <div className="min-w-0">
                 <CardTitle className="text-base">Student Performance</CardTitle>
                 <CardDescription>
-                  Every student&apos;s grade point with a fitted curve
+                  Grade points by student for the selected course
                 </CardDescription>
               </div>
               {completedCourses.length > 0 && (
@@ -433,7 +428,7 @@ export default function TeacherDashboardPage() {
                     placeholder="Select course"
                     options={completedCourses.map((course) => ({
                       value: course.id,
-                      label: course.course_code || `Course #${course.id}`,
+                      label: `${course.course_code} - ${course.session_name }`,
                     }))}
                   />
                 </div>
@@ -453,12 +448,6 @@ export default function TeacherDashboardPage() {
                   <span className="h-2 w-2 rounded-full" style={{ background: perfColor }} />
                   Students
                 </span>
-                {perfFit && (
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 rounded-full" style={{ background: "#10b981" }} />
-                    Fitted curve
-                  </span>
-                )}
               </div>
             )}
           </CardHeader>
@@ -517,17 +506,6 @@ export default function TeacherDashboardPage() {
                     dot={{ r: 3, fill: perfColor, strokeWidth: 0 }}
                     activeDot={{ r: 5, stroke: "#fff", strokeWidth: 2 }}
                   />
-                  {perfFit && (
-                    <Line
-                      type="monotone"
-                      dataKey="fit"
-                      stroke="#10b981"
-                      strokeWidth={2}
-                      strokeDasharray="6 4"
-                      dot={false}
-                      activeDot={false}
-                    />
-                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             )}

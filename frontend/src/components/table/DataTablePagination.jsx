@@ -15,7 +15,7 @@ export default function DataTablePagination({
   records,
   setRecords,
   setPage,
-  maxRecords = 10,
+  maxRecords = 500,
 }) {
   // Local drafts let the user type freely (including clearing the field).
   // `null` means "not editing" → the input mirrors the prop; on blur/Enter the

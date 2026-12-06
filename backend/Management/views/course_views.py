@@ -37,7 +37,7 @@ class CourseViewSet(PublicReadPrivateWriteMixin,ModelViewSet):
     serializer_class = CourseSerializer
 
     filter_backends = [DjangoFilterBackend, SearchFilter, OrderingFilter]
-    filterset_fields = ["department"]
+    filterset_fields = ["department", "year_semester"]
     search_fields = ["code", "title"]
     ordering_fields = ["created_at"]
     pagination_class = MyPageNumberPagination
