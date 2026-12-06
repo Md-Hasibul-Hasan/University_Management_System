@@ -14,6 +14,7 @@ from .views.chat_views import (
     ChatMessageListCreateView,
     ChatUnreadCountView,
 )
+from .views.routine_views import CourseRoutineStatusView, CourseRoutineViewSet
 
 router = DefaultRouter()
 
@@ -33,6 +34,7 @@ router.register("year-semesters", YearSemesterViewSet, basename="year-semester")
 router.register("course", CourseViewSet, basename="course")
 router.register("session-course",SessionCourseViewSet,basename="session-course")
 router.register("session-course-teacher",SessionCourseTeacherViewSet,basename="session-course-teacher")
+router.register("course-routines", CourseRoutineViewSet, basename="course-routine")
 router.register("course-assessments",CourseAssessmentViewSet,basename="course-assessment")
 
 # Course Content
@@ -120,6 +122,11 @@ urlpatterns = [
     #profile done
     path('profile/', ProfileView.as_view(), name="profile"),
 
+    path(
+        "course-routine-status/",
+        CourseRoutineStatusView.as_view(),
+        name="course-routine-status",
+    ),
     path("", include(router.urls)),
 
 

@@ -457,15 +457,14 @@ class ResultServices:
 
 
     @staticmethod
-    def get_chairman_department(user: User) -> Department | None:
-        """Return the Department the user chairs, or None if not a chairman.
-
-        A user is a Department Chairman when they have a Teacher profile with
-        ``is_head=True`` and a linked department.
-        """
+    def get_result_department(user: User) -> Department | None:
+        """Return the user's result department when they are a chair or linked Admin."""
         teacher = getattr(user, "teacher_profile", None)
+        if not teacher or not teacher.department:
+            return None
 
-        if (teacher and teacher.is_head and teacher.department):
+        is_admin = user.is_staff or user.is_superuser or user.is_admin
+        if teacher.is_head or is_admin:
             return teacher.department
 
         return None
@@ -580,6 +579,8 @@ class ResultServices:
 
             entries.append(
                 {
+                    "department": department.id,
+                    "department_name": str(department),
                     "session": session.id,
                     "session_name": session.academic_year,
                     "year_semester": year_semester.id,

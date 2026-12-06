@@ -26,30 +26,39 @@ from drf_spectacular.utils import extend_schema
 
 @extend_schema(
     tags=["Results"],
-    summary="List all publishable semester results for the chairman",
+    summary="List all publishable semester results for a chairman or linked Admin",
     description=(
-        "Returns every (session, year_semester) combination of the chairman's "
+        "Returns every (session, year_semester) combination of the user's "
         "department along with whether its semester result is publishable "
         "(all course results published) and whether it has already been "
-        "published. Requires no request body."
+        "published. Admin users must have a linked teacher profile and "
+        "department. Requires no request body."
     ),
 )
 class AllPublishableSemesterResultsView(APIView): # Used
-    """List all of the chairman's publishable semester results at once."""
+    """List publishable semester results for a chair or linked Admin."""
 
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        department = ResultServices.get_chairman_department(request.user)
+        department = ResultServices.get_result_department(request.user)
 
         if department is None:
             raise PermissionDenied(
-                "Only a Department Chairman can view publishable semester results."
+                "Only a Department Chairman or an Admin with a linked teacher "
+                "profile can view publishable semester results."
             )
 
+        teacher = getattr(request.user, "teacher_profile", None)
+        is_admin = (
+            request.user.is_staff
+            or request.user.is_superuser
+            or request.user.is_admin
+        )
         return Response(
             {
-                "is_chairman": True,
+                "is_chairman": bool(teacher and teacher.is_head),
+                "is_admin": bool(is_admin),
                 "department": department.id,
                 "department_name": str(department),
                 "publishable_semester_results": (
@@ -82,11 +91,12 @@ class DepartmentSemesterResultCalculateView(APIView): # Used
         session = serializer.validated_data["session"]
         year_semester = serializer.validated_data["year_semester"]
 
-        department = ResultServices.get_chairman_department(request.user)
+        department = ResultServices.get_result_department(request.user)
 
         if department is None:
             raise PermissionDenied(
-                "Only a Department Chairman can calculate semester results."
+                "Only a Department Chairman or an Admin with a linked teacher "
+                "profile can calculate semester results."
             )
 
         if not ResultServices.all_courses_published(department, session, year_semester):
@@ -142,11 +152,12 @@ class DepartmentSemesterResultPublishView(APIView): # Used
         session = serializer.validated_data["session"]
         year_semester = serializer.validated_data["year_semester"]
 
-        department = ResultServices.get_chairman_department(request.user)
+        department = ResultServices.get_result_department(request.user)
 
         if department is None:
             raise PermissionDenied(
-                "Only a Department Chairman can publish semester results."
+                "Only a Department Chairman or an Admin with a linked teacher "
+                "profile can publish semester results."
             )
 
         published = ResultServices.publish_department_semester_results(
@@ -155,6 +166,10 @@ class DepartmentSemesterResultPublishView(APIView): # Used
 
         # Notify each affected student that their semester result was published.
         from ..models import Notification
+
+        year_number = YearSemester.Year.values.index(year_semester.year) + 1
+        semester_number = YearSemester.Semester.values.index(year_semester.semester) + 1
+        semester_result_link = f"/student/my-courses/{year_number}-{semester_number}"
 
         Notification.objects.bulk_create(
             Notification(
@@ -165,6 +180,7 @@ class DepartmentSemesterResultPublishView(APIView): # Used
                     f"Your {year_semester} semester result has been published. "
                     "Please review your published result."
                 ),
+                link=semester_result_link,
             )
             for semester_result in published
         )

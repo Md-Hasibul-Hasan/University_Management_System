@@ -89,9 +89,41 @@ class DepartmentSemesterResultServiceTest(TestCase):
 
     def test_chairman_department_detection(self):
         self.assertEqual(
-            ResultServices.get_chairman_department(self.chairman.user), self.department
+            ResultServices.get_result_department(self.chairman.user), self.department
         )
-        self.assertIsNone(ResultServices.get_chairman_department(self.other.user))
+        self.assertIsNone(ResultServices.get_result_department(self.other.user))
+
+    def test_admin_with_linked_teacher_profile_gets_department(self):
+        admin_user = User.objects.create_user(
+            "Admin",
+            "admin@example.com",
+            "pass1234",
+            is_staff=True,
+        )
+        Teacher.objects.create(
+            user=admin_user,
+            employee_id="T003",
+            department=self.department,
+        )
+
+        self.assertEqual(
+            ResultServices.get_result_department(admin_user),
+            self.department,
+        )
+
+    def test_publishable_results_include_department_fields(self):
+        session_course = SessionCourse.objects.create(
+            session=self.session,
+            course=self.course,
+            publish_course_result=True,
+        )
+
+        results = ResultServices.list_publishable_semester_results(self.department)
+
+        self.assertEqual(len(results), 1)
+        self.assertEqual(results[0]["department"], self.department.id)
+        self.assertEqual(results[0]["department_name"], str(self.department))
+        self.assertEqual(results[0]["session"], session_course.session_id)
 
     def test_manual_promote_enrolls_next_semester(self):
         next_ys = YearSemester.objects.create(year="first", semester="second")

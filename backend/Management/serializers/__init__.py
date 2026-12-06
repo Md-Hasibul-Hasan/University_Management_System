@@ -22,3 +22,4 @@ from .chat_serializers import (
     ChatMessageCreateSerializer,
     ChatSharedAttachmentSerializer,
 )
+from .routine_serializers import CourseRoutineSerializer

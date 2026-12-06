@@ -1,6 +1,7 @@
 import json
 import os
 import random
+from datetime import time
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -17,6 +18,7 @@ from django.db import transaction
 from Management.models import (
     Course,
     CourseAssessment,
+    CourseRoutine,
     Department,
     Groups,
     Session,
@@ -42,6 +44,20 @@ STUDENT_PREFIXES = {
     2: "math",
 }
 DEFAULT_SEED_PASSWORD = "123456Hh@"
+ROUTINE_DAYS = (
+    CourseRoutine.DayOfWeek.SUNDAY,
+    CourseRoutine.DayOfWeek.MONDAY,
+    CourseRoutine.DayOfWeek.TUESDAY,
+    CourseRoutine.DayOfWeek.WEDNESDAY,
+    CourseRoutine.DayOfWeek.THURSDAY,
+)
+ROUTINE_START_TIMES = (
+    time(9, 0),
+    time(10, 25),
+    time(11, 50),
+    time(14, 10),
+    time(15, 35),
+)
 
 ASSESSMENTS_BY_COURSE_TYPE = {
     Course.CourseType.THEORY: (
@@ -132,6 +148,15 @@ def _get_seed_password(password):
     return password or DEFAULT_SEED_PASSWORD
 
 
+def _resolve_integer_input(value, label):
+    if value is None:
+        value = input(f"{label}: ").strip()
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"{label} must be an integer.") from None
+
+
 def seed_teachers(password=None, teachers_per_department=5):
     departments = list(Department.objects.order_by("code"))
     if not departments:
@@ -212,12 +237,16 @@ def ensure_student_course_enrollments(student, session_courses):
 
 
 def seed_student(
-    session_no=2,
-    department_id=1,
-    year_semester_id=1,
-    student_count=10,
+    session_no=None,
+    department_id=None,
+    year_semester_id=None,
+    student_count=20,
     password=None,
 ):
+    session_no = _resolve_integer_input(session_no, "Session number")
+    department_id = _resolve_integer_input(department_id, "Department ID")
+    year_semester_id = _resolve_integer_input(year_semester_id, "Year/semester ID")
+
     if student_count < 1:
         raise ValueError("student_count must be at least 1.")
 
@@ -359,12 +388,16 @@ def seed_course_assessments():
 
 
 def assign_course_teachers(
-    session_no=2,
-    year_semester_id=1,
-    department_id=1,
+    session_no=None,
+    year_semester_id=None,
+    department_id=None,
     course_teacher_name="admin",
     external_teacher_name="cseteacher1",
 ):
+    session_no = _resolve_integer_input(session_no, "Session number")
+    year_semester_id = _resolve_integer_input(year_semester_id, "Year/semester ID")
+    department_id = _resolve_integer_input(department_id, "Department ID")
+
     session = Session.objects.filter(session_no=session_no).first()
     if session is None:
         raise ValueError(f"No session found with session number {session_no}.")
@@ -451,7 +484,97 @@ def assign_course_teachers(
     return created_count, updated_count, existing_count
 
 
-def seed_student_marks(session_no=2, dept_id=1, year_sem_id=1):
+def seed_routine(dept_id=None, session_no=None):
+    dept_id = _resolve_integer_input(dept_id, "Department ID")
+    session_no = _resolve_integer_input(session_no, "Session number")
+
+    session = Session.objects.filter(session_no=session_no).first()
+    if session is None:
+        raise ValueError(f"No session found with session number {session_no}.")
+
+    department = Department.objects.filter(pk=dept_id).first()
+    if department is None:
+        raise ValueError(f"No department found with ID {dept_id}.")
+
+    session_courses = list(
+        SessionCourse.objects.filter(
+            session=session,
+            course__department=department,
+            status=SessionCourse.Status.RUNNING,
+        )
+        .select_related("course")
+        .order_by("course__code")
+    )
+    if not session_courses:
+        raise RuntimeError(
+            f"No running courses found for session {session_no} "
+            f"and department ID {dept_id}."
+        )
+
+    session_course_ids = [session_course.pk for session_course in session_courses]
+    existing_routines = {}
+    for routine in CourseRoutine.objects.filter(
+        session_course_id__in=session_course_ids
+    ):
+        existing_routines.setdefault(routine.session_course_id, []).append(routine)
+
+    created_count = 0
+    updated_count = 0
+    skipped_count = 0
+    with transaction.atomic():
+        for index, session_course in enumerate(session_courses):
+            day_index = index % len(ROUTINE_DAYS)
+            period_index = (
+                index // len(ROUTINE_DAYS)
+            ) % len(ROUTINE_START_TIMES)
+            day = ROUTINE_DAYS[day_index]
+            start_time = ROUTINE_START_TIMES[period_index]
+            routines = existing_routines.get(session_course.pk, [])
+
+            if not routines:
+                CourseRoutine.objects.create(
+                    session_course=session_course,
+                    day_of_week=day,
+                    start_time=start_time,
+                    duration_minutes=80,
+                    room="R-101",
+                )
+                created_count += 1
+                continue
+
+            old_day_index, old_period_index = divmod(
+                index, len(ROUTINE_START_TIMES)
+            )
+            routine_matches_previous_seed = (
+                len(routines) == 1
+                and routines[0].day_of_week
+                == ROUTINE_DAYS[old_day_index % len(ROUTINE_DAYS)]
+                and routines[0].start_time == ROUTINE_START_TIMES[old_period_index]
+                and routines[0].duration_minutes == 80
+                and routines[0].room == "R-101"
+            )
+            if routine_matches_previous_seed and (
+                routines[0].day_of_week != day or routines[0].start_time != start_time
+            ):
+                routines[0].day_of_week = day
+                routines[0].start_time = start_time
+                routines[0].save(update_fields=["day_of_week", "start_time", "updated_at"])
+                updated_count += 1
+            else:
+                skipped_count += 1
+
+    print(
+        f"Created {created_count} and updated {updated_count} routine entries; "
+        f"left {skipped_count} courses with existing routines unchanged."
+    )
+    return created_count, updated_count, skipped_count
+
+
+def seed_student_marks(session_no=None, dept_id=None, year_sem_id=None):
+    session_no = _resolve_integer_input(session_no, "Session number")
+    dept_id = _resolve_integer_input(dept_id, "Department ID")
+    year_sem_id = _resolve_integer_input(year_sem_id, "Year/semester ID")
+
     session = Session.objects.filter(session_no=session_no).first()
     if session is None:
         raise ValueError(f"No session found with session number {session_no}.")
@@ -601,6 +724,7 @@ def main():
         "5": ("Seed course assessments", seed_course_assessments),
         "6": ("Assign course teachers", assign_course_teachers),
         "7": ("Seed student marks", seed_student_marks),
+        "8": ("Seed course routine", seed_routine),
     }
 
     print("Choose a function to run:")

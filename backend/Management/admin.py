@@ -287,6 +287,60 @@ class SessionCourseTeacherAdmin(admin.ModelAdmin):
 
 
 # ============================================================
+# COURSE ROUTINE
+# ============================================================
+
+@admin.register(CourseRoutine)
+class CourseRoutineAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "session_course",
+        "day_of_week",
+        "start_time",
+        "end_time",
+        "duration_minutes",
+        "room",
+    )
+    list_display_links = ("id", "session_course")
+    list_filter = (
+        "day_of_week",
+        "session_course__session",
+        "session_course__course__department",
+    )
+    search_fields = (
+        "session_course__course__code",
+        "session_course__course__title",
+        "session_course__session__academic_year",
+        "room",
+    )
+    autocomplete_fields = ("session_course",)
+    readonly_fields = ("end_time", "created_at", "updated_at")
+    fields = (
+        "session_course",
+        "day_of_week",
+        "start_time",
+        "duration_minutes",
+        "end_time",
+        "room",
+        "created_at",
+        "updated_at",
+    )
+    ordering = ("day_of_week", "start_time")
+    list_select_related = ("session_course__session", "session_course__course")
+
+
+@admin.register(CourseRoutineStatus)
+class CourseRoutineStatusAdmin(admin.ModelAdmin):
+    list_display = ("id", "department", "session", "is_active", "updated_at")
+    list_display_links = ("id", "department")
+    list_filter = ("is_active", "department", "session")
+    search_fields = ("department__code", "department__name", "session__academic_year")
+    autocomplete_fields = ("department", "session")
+    readonly_fields = ("updated_at",)
+    list_select_related = ("department", "session")
+
+
+# ============================================================
 # STUDENT COURSE
 # ============================================================
 

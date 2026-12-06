@@ -16,3 +16,4 @@ from .result_views import (
     StudentProgressionPromoteView,
     StudentProgressionDemoteView,
 )
+from .routine_views import CourseRoutineViewSet
