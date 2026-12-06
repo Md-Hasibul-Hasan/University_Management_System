@@ -286,7 +286,7 @@ class StudentServices:
                 "body": (
                     "Congratulations! Your student registration has been approved.\n\n"
                     f"Your Student ID: {student.student_id}\n\n"
-                    "You can now log in to the university management system."
+                    "You can now log in to the KiU Learning Management System."
                 ),
                 "otp": "",
                 "cta_url": f"{settings.FRONTEND_URL}/login",

@@ -121,22 +121,23 @@ else:
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-# DATABASES = {
-#     'default': env.db(
-#         'DATABASE_URL',
-#         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
-#     )
-# }
+DATABASES = {
+    'default': env.db(
+        'DATABASE_URL',
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+    )
+}
+# print(DATABASES)
 
-DATABASE_URL = env("DATABASE_URL", default="").strip()
-if not DATABASE_URL:
-    if not DEBUG:
-        raise ImproperlyConfigured("DATABASE_URL is required when DEBUG is False.")
-    DATABASE_URL = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
+# DATABASE_URL = env("DATABASE_URL", default="").strip()
+# if not DATABASE_URL:
+#     if not DEBUG:
+#         raise ImproperlyConfigured("DATABASE_URL is required when DEBUG is False.")
+#     DATABASE_URL = f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
 
-DATABASES = {"default": env.db_url_config(DATABASE_URL)}
+# DATABASES = {"default": env.db_url_config(DATABASE_URL)}
 
-DATABASES["default"]["CONN_MAX_AGE"] = 0
+# DATABASES["default"]["CONN_MAX_AGE"] = 0
 
 
 # Password validation
@@ -211,7 +212,7 @@ REST_FRAMEWORK = {
 
 # swagger
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'University Management System API',
+    'TITLE': 'KiU Learning Management System API',
     'DESCRIPTION': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzg4NDAwNjg4LCJpYXQiOjE3ODc1MDA2ODgsImp0aSI6ImVmYzRjMmRhNGEwZjQwYTE4N2E5ZmZhMDRkMDA5YTcwIiwidXNlcl9pZCI6IjMifQ.jG4J-SHirXCHzOP86sqz1ygbtAgOmemQK8t58TS5zxA',
     'VERSION': '1.0.0',
 

@@ -391,7 +391,7 @@ export default function Page() {
             </Card>
 
             <p className="mt-6 text-center text-xs text-muted-foreground">
-                &copy; {new Date().getFullYear()} University Management System
+                &copy; {new Date().getFullYear()} KiU Learning Management System
             </p>
         </div>
     );

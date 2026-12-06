@@ -1,6 +1,6 @@
-# 🎓 University Management System
+# 🎓 KiU Learning Management System
 
-A comprehensive full-stack application for managing university operations including student enrollment, course management, academic records, and administrative tasks. Built with modern technologies for scalability and user-friendly experience.
+A comprehensive full-stack learning management system for Kishoreganj University, supporting student enrollment, course management, academic records, and administrative tasks. Built with modern technologies for scalability and a user-friendly experience.
 
 **Live Demo:** [https://universitymanagementsystem-two.vercel.app](https://universitymanagementsystem-two.vercel.app)
 
@@ -247,7 +247,7 @@ provider. The conversation options menu includes shared-file browsing and chat s
 ## 📝 Project Structure
 
 ```
-University_Management_System/
+KiU-Learning_Management_System/
 ├── frontend/                  # Next.js frontend application
 │   ├── app/                  # Next.js app directory
 │   ├── components/           # Reusable React components

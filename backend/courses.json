@@ -1,0 +1,578 @@
+[
+    {
+        "code": "MAT 1101",
+        "title": "Foundations of Mathematics",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1102",
+        "title": "Mathematical Computing Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1103",
+        "title": "Discrete Mathematics",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1201",
+        "title": "Calculus II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1202",
+        "title": "Calculus II Problem-Solving Lab",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1203",
+        "title": "Proof and Logic",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1204",
+        "title": "Mathematical Computing Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2101",
+        "title": "Real Analysis I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2102",
+        "title": "Abstract Algebra I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2103",
+        "title": "Multivariable Calculus",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2104",
+        "title": "Differential Equations II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2105",
+        "title": "Probability Theory",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2201",
+        "title": "Topology I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2202",
+        "title": "Numerical Analysis Problem-Solving Lab",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2203",
+        "title": "Numerical Analysis I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2204",
+        "title": "Scientific Computing Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2205",
+        "title": "Operations Research I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2206",
+        "title": "Mathematical Software Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2207",
+        "title": "Complex Analysis I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3101",
+        "title": "Real Analysis II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3102",
+        "title": "Applied Mathematics Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3103",
+        "title": "Partial Differential Equations I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3104",
+        "title": "Numerical Analysis Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3105",
+        "title": "Abstract Algebra II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3106",
+        "title": "Mathematical Modeling Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3107",
+        "title": "Statistical Computing Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3201",
+        "title": "Functional Analysis",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3202",
+        "title": "Mathematical Physics Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3203",
+        "title": "Differential Geometry",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3204",
+        "title": "Scientific Computing Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3205",
+        "title": "Graph Theory",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3206",
+        "title": "Numerical Methods Lab III",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3207",
+        "title": "Mathematical Statistics II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3208",
+        "title": "Operations Research II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4101",
+        "title": "Mathematics Research Project I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4102",
+        "title": "Number Theory II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4103",
+        "title": "Computational Mathematics Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4104",
+        "title": "Differential Equations III",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4105",
+        "title": "Mathematical Modeling Lab III",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4106",
+        "title": "Applied Mathematics Lab II",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4107",
+        "title": "Cryptography and Number Theory",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4201",
+        "title": "Mathematics Research Project II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4202",
+        "title": "Measure Theory",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4203",
+        "title": "Mathematical Research Computing Lab",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4204",
+        "title": "Mathematical Finance",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4205",
+        "title": "Advanced Mathematical Methods Lab",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4206",
+        "title": "Advanced Topology",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 8,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1205",
+        "title": "Mathematical Modeling Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1206",
+        "title": "Ordinary Differential Equations I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2106",
+        "title": "Number Theory I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2107",
+        "title": "Linear Algebra II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3108",
+        "title": "Optimization Methods",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1104",
+        "title": "Mathematical Problem-Solving Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1105",
+        "title": "Introduction to Mathematical Reasoning",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1207",
+        "title": "Mathematical Statistics I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2208",
+        "title": "Optimization Theory I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 4,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3209",
+        "title": "Mathematical Modeling II",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 6,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1106",
+        "title": "Calculus I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1208",
+        "title": "Linear Algebra I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 2,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1107",
+        "title": "Mathematical Physics Lab I",
+        "credit": "1.5",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "lab",
+        "is_active": true
+    },
+    {
+        "code": "MAT 1108",
+        "title": "Mathematical Physics I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 1,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 2108",
+        "title": "Mathematical Modeling I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 3,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 3109",
+        "title": "Stochastic Processes I",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 5,
+        "course_type": "theory",
+        "is_active": true
+    },
+    {
+        "code": "MAT 4108",
+        "title": "Mathematical Biology",
+        "credit": "3.0",
+        "department_id": 2,
+        "year_semester_id": 7,
+        "course_type": "theory",
+        "is_active": true
+    }
+]

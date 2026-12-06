@@ -247,7 +247,7 @@ export default function Page() {
                     type="text"
                     value={form.code}
                     onChange={(e) => setForm((prev) => ({ ...prev, code: e.target.value }))}
-                    placeholder="CSE"
+                    placeholder="104"
                     className="w-full"
                     required
                   />

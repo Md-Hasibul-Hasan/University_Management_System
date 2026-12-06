@@ -192,7 +192,7 @@ const Page = () => {
 
       {/* Footer */}
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} University Management System
+        &copy; {new Date().getFullYear()} KiU Learning Management System
       </p>
 
       {/* Forgot Password modal */}
