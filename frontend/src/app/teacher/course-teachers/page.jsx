@@ -12,7 +12,7 @@ import {
   useGetSessionCourseTeachersQuery,
   useUpdateSessionCourseTeacherMutation,
 } from "@/redux/features/course/session-course-teacherApi";
-import { useGetSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
+import { useGetAllSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
 import { useGetTeachersQuery } from "@/redux/features/teacher/teacherApi";
 
 const normalizeList = (response) => {
@@ -79,7 +79,7 @@ export default function Page() {
   const [error, setError] = useState("");
 
   const { data: listResponse, isLoading, isFetching, refetch } = useGetSessionCourseTeachersQuery({ search, ordering, page, records });
-  const { data: sessionCoursesResponse } = useGetSessionCoursesQuery({ ordering: "-created_at", page: 1, records: 500 });
+  const { data: sessionCoursesResponse } = useGetAllSessionCoursesQuery({ ordering: "-created_at" });
   const { data: teachersResponse } = useGetTeachersQuery({ ordering: "name", page: 1, records: 50 });
 
   const items = useMemo(() => normalizeList(listResponse), [listResponse]);

@@ -1,4 +1,22 @@
 import { baseApi } from "../../baseApi";
+import { ALL_PAGES_PAGE_SIZE, fetchAllPages } from "../../fetchAllPages";
+
+const buildCourseAnnouncementsUrl = ({
+  session_course = "",
+  search = "",
+  ordering = "-created_at",
+  page = 1,
+  records = 10,
+} = {}) => {
+  const params = new URLSearchParams();
+  if (session_course) params.set("session_course", session_course);
+  if (search) params.set("search", search);
+  if (ordering) params.set("ordering", ordering);
+  if (page) params.set("page", page);
+  if (records) params.set("records", records);
+  const query = params.toString();
+  return `api/course-announcement/${query ? `?${query}` : ""}`;
+};
 
 export const courseContentApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -37,19 +55,23 @@ export const courseContentApi = baseApi.injectEndpoints({
 
 
     getCourseAnnouncements: builder.query({
-      query: ({ session_course = "", search = "", ordering = "-created_at", page = 1, records = 10 } = {}) => {
-        const params = new URLSearchParams();
-
-        if (session_course) params.set("session_course", session_course);
-        if (search) params.set("search", search);
-        if (ordering) params.set("ordering", ordering);
-        if (page) params.set("page", page);
-        if (records) params.set("records", records);
-
-        const query = params.toString();
-
-        return { url: `api/course-announcement/${query ? `?${query}` : ""}`, method: "GET" };
-      },
+      query: (args = {}) => ({
+        url: buildCourseAnnouncementsUrl(args),
+        method: "GET",
+      }),
+    }),
+    getAllCourseAnnouncements: builder.query({
+      queryFn: (args = {}, _queryApi, _extraOptions, fetchWithBQ) =>
+        fetchAllPages(
+          fetchWithBQ,
+          (page) =>
+            buildCourseAnnouncementsUrl({
+              ...args,
+              page,
+              records: ALL_PAGES_PAGE_SIZE,
+            }),
+          "course-announcement"
+        ),
     }),
     getCourseAnnouncement: builder.query({
       query: (id) => ({ url: `api/course-announcement/${id}/`, method: "GET" }),
@@ -184,6 +206,7 @@ export const {
 
   /* Course Announcements */
   useGetCourseAnnouncementsQuery,
+  useGetAllCourseAnnouncementsQuery,
   useGetCourseAnnouncementQuery,
   useCreateCourseAnnouncementMutation,
   useUpdateCourseAnnouncementMutation,

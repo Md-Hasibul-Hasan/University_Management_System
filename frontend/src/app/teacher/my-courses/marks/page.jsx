@@ -19,7 +19,7 @@ import {
   useGetAssessmentMarksQuery,
   useLazyGetAssessmentMarksQuery,
 } from "@/redux/features/course/course-contentApi";
-import { useGetStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
+import { useGetAllStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
 import { useGetSessionCourseTeachersQuery, useGetSessionCourseTeacherResultsQuery, usePublishSessionCourseTeacherResultMutation } from "@/redux/features/course/session-course-teacherApi";
 import ExcelExportButton from "@/components/table/ExcelExportButton";
 
@@ -160,8 +160,8 @@ export default function Page() {
   const [publishSessionCourse, { isLoading: isPublishing }] = usePartialUpdateSessionCourseMutation();
   const [publishAssignmentResult, { isLoading: isPublishingAssignment }] = usePublishSessionCourseTeacherResultMutation();
 
-  const { data: studentCoursesResponse, isFetching: studentCoursesLoading, refetch: refetchStudentCourses } = useGetStudentCoursesQuery(
-    { session_course: sessionCourseId, records: 200 },
+  const { data: studentCoursesResponse, isFetching: studentCoursesLoading, refetch: refetchStudentCourses } = useGetAllStudentCoursesQuery(
+    { session_course: sessionCourseId },
     { skip: !sessionCourseId }
   );
 

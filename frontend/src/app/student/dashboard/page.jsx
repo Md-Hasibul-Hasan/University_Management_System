@@ -30,16 +30,17 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import DashboardCalendar from "@/components/features/dashboard-calendar";
+import RoutineTimetable from "@/components/features/routine-timetable";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip as UiTooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useGetStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
-import { useGetSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
+import { useGetAllStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
+import { useGetAllSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
 import {
-  useGetCourseAnnouncementsQuery,
+  useGetAllCourseAnnouncementsQuery,
 } from "@/redux/features/course/course-contentApi";
 import {
   useGetMyCgpaQuery,
@@ -166,15 +167,14 @@ export default function StudentDashboardPage() {
   const cgpaData = cgpaResp?.data ?? cgpaResp;
   const cgpa = cgpaData?.cgpa != null ? Number(cgpaData.cgpa).toFixed(2) : null;
 
-  const { data: scResp, isLoading: loadingCourses } = useGetStudentCoursesQuery(
-    { ordering: "-enrolled_at", records: 200 },
+  const { data: scResp, isLoading: loadingCourses } = useGetAllStudentCoursesQuery(
+    { ordering: "-enrolled_at" },
     { skip: !myStudentId }
   );
-  const { data: sessResp, isLoading: loadingSessionCourses } = useGetSessionCoursesQuery({
+  const { data: sessResp, isLoading: loadingSessionCourses } = useGetAllSessionCoursesQuery({
     ordering: "-created_at",
-    records: 200,
   });
-  const { data: annResp } = useGetCourseAnnouncementsQuery({ records: 200 });
+  const { data: annResp } = useGetAllCourseAnnouncementsQuery();
 
   const allStudentCourses = useMemo(() => normalizeList(scResp), [scResp]);
   const sessionCourses = useMemo(() => normalizeList(sessResp), [sessResp]);
@@ -248,11 +248,10 @@ export default function StudentDashboardPage() {
   // Courses of the current year & semester — the same set listed on
   // /student/my-courses/[year-semester].
   const { data: currentCourseResp, isLoading: loadingCurrentCourseList } =
-    useGetStudentCoursesQuery(
+    useGetAllStudentCoursesQuery(
       {
         "session_course__course__year_semester": currentYearSemester?.id || "",
         ordering: "-enrolled_at",
-        records: 100,
       },
       { skip: !myStudentId || !currentYearSemester?.id }
     );
@@ -549,6 +548,8 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* Calendar & charts */}
+      <RoutineTimetable user={user} />
+
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Calendar & reminders */}
         <DashboardCalendar />

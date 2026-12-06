@@ -1,4 +1,35 @@
 import { baseApi } from "../../baseApi";
+import { ALL_PAGES_PAGE_SIZE, fetchAllPages } from "../../fetchAllPages";
+
+const buildDepartmentUrl = ({
+	search = "",
+	ordering = "-created_at",
+	page = 1,
+	records = 5,
+} = {}) => {
+	const params = new URLSearchParams();
+	if (search) params.set("search", search);
+	if (ordering) params.set("ordering", ordering);
+	if (page) params.set("page", page);
+	if (records) params.set("records", records);
+	const query = params.toString();
+	return `api/departments/${query ? `?${query}` : ""}`;
+};
+
+const buildSessionUrl = ({
+	search = "",
+	ordering = "-session_no",
+	page = 1,
+	records = 5,
+} = {}) => {
+	const params = new URLSearchParams();
+	if (search) params.set("search", search);
+	if (ordering) params.set("ordering", ordering);
+	if (page) params.set("page", page);
+	if (records) params.set("records", records);
+	const query = params.toString();
+	return `api/sessions/${query ? `?${query}` : ""}`;
+};
 
 export const academicsApi = baseApi.injectEndpoints({
 	endpoints: (builder) => ({
@@ -52,21 +83,24 @@ export const academicsApi = baseApi.injectEndpoints({
 		}),
 
 		getDepartments: builder.query({
-			query: ({ search = "", ordering = "-created_at", page = 1, records = 5 } = {}) => {
-				const params = new URLSearchParams();
+			query: (args = {}) => ({
+				url: buildDepartmentUrl(args),
+				method: "GET",
+			}),
+		}),
 
-				if (search) params.set("search", search);
-				if (ordering) params.set("ordering", ordering);
-				if (page) params.set("page", page);
-				if (records) params.set("records", records);
-
-				const query = params.toString();
-
-				return {
-					url: `api/departments/${query ? `?${query}` : ""}`,
-					method: "GET",
-				};
-			},
+		getAllDepartments: builder.query({
+			queryFn: (args = {}, _queryApi, _extraOptions, fetchWithBQ) =>
+				fetchAllPages(
+					fetchWithBQ,
+					(page) =>
+						buildDepartmentUrl({
+							...args,
+							page,
+							records: ALL_PAGES_PAGE_SIZE,
+						}),
+					"department"
+				),
 		}),
 
 		getDepartment: builder.query({
@@ -100,21 +134,24 @@ export const academicsApi = baseApi.injectEndpoints({
 		}),
 
 		getSessions: builder.query({
-			query: ({ search = "", ordering = "-session_no", page = 1, records = 5 } = {}) => {
-				const params = new URLSearchParams();
+			query: (args = {}) => ({
+				url: buildSessionUrl(args),
+				method: "GET",
+			}),
+		}),
 
-				if (search) params.set("search", search);
-				if (ordering) params.set("ordering", ordering);
-				if (page) params.set("page", page);
-				if (records) params.set("records", records);
-
-				const query = params.toString();
-
-				return {
-					url: `api/sessions/${query ? `?${query}` : ""}`,
-					method: "GET",
-				};
-			},
+		getAllSessions: builder.query({
+			queryFn: (args = {}, _queryApi, _extraOptions, fetchWithBQ) =>
+				fetchAllPages(
+					fetchWithBQ,
+					(page) =>
+						buildSessionUrl({
+							...args,
+							page,
+							records: ALL_PAGES_PAGE_SIZE,
+						}),
+					"session"
+				),
 		}),
 
 		getSession: builder.query({
@@ -205,11 +242,13 @@ export const {
 	useUpdateFacultyMutation,
 	useDeleteFacultyMutation,
 	useGetDepartmentsQuery,
+	useGetAllDepartmentsQuery,
 	useGetDepartmentQuery,
 	useCreateDepartmentMutation,
 	useUpdateDepartmentMutation,
 	useDeleteDepartmentMutation,
 	useGetSessionsQuery,
+	useGetAllSessionsQuery,
 	useGetSessionQuery,
 	useCreateSessionMutation,
 	useUpdateSessionMutation,

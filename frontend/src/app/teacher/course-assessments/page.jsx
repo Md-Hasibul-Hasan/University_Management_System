@@ -15,7 +15,7 @@ import {
   useGetCourseAssessmentsQuery,
   useUpdateCourseAssessmentMutation,
 } from "@/redux/features/course/session-course-assessmentApi";
-import { useGetSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
+import { useGetAllSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
 
 const normalizeList = (response) => {
   if (Array.isArray(response)) return response;
@@ -98,7 +98,7 @@ export default function Page() {
   const [error, setError] = useState("");
 
   const { data: listResponse, isLoading, isFetching, refetch } = useGetCourseAssessmentsQuery({ search, ordering, page, records });
-  const { data: sessionCoursesResponse } = useGetSessionCoursesQuery({ ordering: "-created_at", page: 1, records: 500 });
+  const { data: sessionCoursesResponse } = useGetAllSessionCoursesQuery({ ordering: "-created_at" });
 
   const items = useMemo(() => normalizeList(listResponse), [listResponse]);
   const sessionCourses = useMemo(() => normalizeList(sessionCoursesResponse), [sessionCoursesResponse]);

@@ -53,6 +53,7 @@ const academicSetupItem = {
     { title: "Departments", url: "/teacher/department", icon: <TagsIcon /> },
     { title: "Sessions", url: "/teacher/session", icon: <CalendarDaysIcon /> },
     { title: "Year & Semester", url: "/teacher/year-semester", icon: <CalendarRangeIcon /> },
+    { title: "Routine Management", url: "/teacher/routines", icon: <CalendarRangeIcon /> },
   ],
 };
 

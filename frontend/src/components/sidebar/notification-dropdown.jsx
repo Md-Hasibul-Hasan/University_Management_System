@@ -36,7 +36,7 @@ const normalizeList = (response) => {
 // Newsfeed notifications link to /newsfeed/<id>, but the actual pages live
 // under the role prefix (/student/newsfeed, /teacher/newsfeed). Map the link
 // to the right page and pass the post id so it can be highlighted there.
-const resolveLink = (link, user) => {
+const resolveLink = (link, user, type, message) => {
   const base = user?.role === "Teacher" ? "/teacher" : "/student";
 
   const match = /^\/newsfeed\/(\d+)\/?$/i.exec(link || "");
@@ -45,7 +45,18 @@ const resolveLink = (link, user) => {
   const complaint = /^\/ComplaintBox\/(\d+)\/?$/i.exec(link || "");
   if (complaint) return `${base}/complain-box?complaint=${complaint[1]}`;
 
-  return link;
+  if (!link && type === "result_published") {
+    const semesterResult = /your\s+(first|second|third|fourth)\s+year\s*-\s*(first|second)\s+semester/i.exec(
+      message || ""
+    );
+    if (semesterResult) {
+      const years = { first: 1, second: 2, third: 3, fourth: 4 };
+      const semesters = { first: 1, second: 2 };
+      return `${base}/my-courses/${years[semesterResult[1]]}-${semesters[semesterResult[2]]}`;
+    }
+  }
+
+  return link || "";
 };
 
 const timeAgo = (value) => {
@@ -115,7 +126,12 @@ export default function NotificationDropdown() {
     id: item.id,
     title: item.title,
     message: item.message,
-    link: item.link || "",
+    link: resolveLink(
+      item.link || "",
+      user,
+      item.notification_type,
+      item.message
+    ),
     type: item.notification_type,
     read: !!item.is_read,
     time: timeAgo(item.created_at),
@@ -185,7 +201,7 @@ export default function NotificationDropdown() {
       }
     }
     if (item.link) {
-      router.push(resolveLink(item.link, user));
+      router.push(item.link);
     }
     setMenuOpen(null);
   };

@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/button";
 import DataTableToolbar from "@/components/table/DataTableToolbar";
 import DataTablePagination from "@/components/table/DataTablePagination";
 import { useGetSessionCourseTeachersQuery } from "@/redux/features/course/session-course-teacherApi";
-import { useGetSessionCoursesQuery, usePartialUpdateSessionCourseMutation } from "@/redux/features/course/sesion-courseApi";
+import { useGetAllSessionCoursesQuery, usePartialUpdateSessionCourseMutation } from "@/redux/features/course/sesion-courseApi";
 
 const normalizeList = (response) => {
   if (Array.isArray(response)) return response;
@@ -143,7 +143,7 @@ export default function Page() {
     { skip: !myTeacherId }
   );
 
-  const { data: sessionsCoursesResponse, refetch: refetchSC } = useGetSessionCoursesQuery({ ordering: "-created_at", page: 1, records: 200 });
+  const { data: sessionsCoursesResponse, refetch: refetchSC } = useGetAllSessionCoursesQuery({ ordering: "-created_at" });
   const sessionCourses = useMemo(() => normalizeList(sessionsCoursesResponse), [sessionsCoursesResponse]);
 
   const [partialUpdateSessionCourse, { isLoading: isToggling }] = usePartialUpdateSessionCourseMutation();

@@ -86,6 +86,7 @@ export const baseApi = createApi({
     "ChatMessage",
     "ChatContact",
     "ChatUnreadCount",
+    "Routine",
   ],
   // Always fetch fresh data when a page loads or any query argument changes,
   // instead of serving cached (stale) values. This prevents outdated data

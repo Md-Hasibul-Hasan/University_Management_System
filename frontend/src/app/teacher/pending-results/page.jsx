@@ -27,8 +27,25 @@ function formatValue(value) {
   return String(value);
 }
 
+function formatCourseCode(value) {
+  if (!value) return "-";
+  return String(value).trim().replace(/^([A-Za-z]+)\s*-?\s*(\d.*)$/, "$1-$2");
+}
+
+function formatDepartmentName(value) {
+  const department = formatValue(value);
+  const match = department.match(/^(\d+)\s*-\s*(.+)$/);
+  return match ? `${match[2].trim()}-${match[1]}` : department;
+}
+
 export default function Page() {
-  const { data: pendingResponse, isLoading, refetch } = useGetPublishableSemesterResultsQuery();
+  const {
+    data: pendingResponse,
+    isLoading,
+    isError: pendingIsError,
+    error: pendingError,
+    refetch,
+  } = useGetPublishableSemesterResultsQuery();
   const [calculate, { isLoading: calculating }] = useCalculateDepartmentSemesterResultsMutation();
   const [publish, { isLoading: publishing }] = usePublishDepartmentSemesterResultsMutation();
 
@@ -36,6 +53,8 @@ export default function Page() {
     const list = normalizeList(pendingResponse);
     return Array.isArray(list) ? list : [];
   }, [pendingResponse]);
+  const responseData = pendingResponse?.data?.data ?? pendingResponse?.data ?? pendingResponse;
+  const departmentName = formatDepartmentName(responseData?.department_name);
 
   const [selected, setSelected] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -94,6 +113,7 @@ export default function Page() {
           <p className="mt-1 text-muted-foreground">
             Semester results ready to be reviewed and published for your department.
           </p>
+
         </div>
 
         {selected ? (
@@ -108,7 +128,7 @@ export default function Page() {
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">
-                  {formatValue(selected.department_name)} <span className="mx-1">&middot;</span>{" "}
+                  {formatDepartmentName(selected.department_name)} <span className="mx-1">&middot;</span>{" "}
                   {formatValue(selected.session_name)} <span className="mx-1">&middot;</span>{" "}
                   {formatValue(selected.year_semester_name)}
                 </p>
@@ -156,7 +176,9 @@ export default function Page() {
                             {Array.isArray(row.courses) && row.courses.length > 0
                               ? row.courses.map((course) => (
                                 <div key={course.student_course || course.course_code} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/20 px-3 py-2">
-                                  <span className="truncate font-medium text-foreground">{course.course_code || "-"}</span>
+                                  <span className="truncate font-medium text-foreground">
+                                    {formatCourseCode(course.course_code)}
+                                  </span>
                                   <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${course.letter_grade === "F" ? "bg-red-500/10 text-red-600 dark:text-red-400" : "bg-green-500/10 text-green-600 dark:text-green-400"}`}>
                                     {course.letter_grade || "-"}
                                   </span>
@@ -203,11 +225,28 @@ export default function Page() {
             <Loader2 className="mx-auto h-6 w-6 animate-spin" />
             <p className="mt-2 text-sm">Loading pending semester results...</p>
           </div>
+        ) : pendingIsError ? (
+          <div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-10 text-center shadow-sm">
+            <BookOpen className="mx-auto h-10 w-10 text-destructive" />
+            <h2 className="mt-3 font-medium text-foreground">Could not load pending results</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {pendingError?.data?.detail ||
+                pendingError?.data?.message ||
+                pendingError?.error ||
+                "Please try again."}
+            </p>
+            <Button className="mt-4" variant="outline" onClick={refetch}>
+              Retry
+            </Button>
+          </div>
         ) : pending.length === 0 ? (
           <div className="rounded-2xl border border-border bg-card p-10 text-center shadow-sm">
             <BookOpen className="mx-auto h-10 w-10 text-muted-foreground" />
             <h2 className="mt-3 font-medium text-foreground">No Pending Results</h2>
-            <p className="mt-2 text-sm text-muted-foreground">All semester results for your department have been reviewed and published.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              No semester results are currently ready to review. All course results must be
+              published before a semester result can appear here.
+            </p>
           </div>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -225,7 +264,9 @@ export default function Page() {
                   {pending.map((item) => (
                     <tr key={`${item.department}-${item.session}-${item.year_semester}`} className="border-t border-border transition hover:bg-accent/50">
                       <td className="px-6 py-4">
-                        <p className="font-medium text-foreground">{formatValue(item.department_name)}</p>
+                        <p className="font-medium text-foreground">
+                          {formatDepartmentName(item.department_name)}
+                        </p>
                       </td>
                       <td className="px-6 py-4">
                         <p className="font-medium text-foreground">{formatValue(item.session_name)}</p>

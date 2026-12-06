@@ -31,15 +31,16 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import CompactSelect from "@/components/ui/compact-select";
 import DashboardCalendar from "@/components/features/dashboard-calendar";
+import RoutineTimetable from "@/components/features/routine-timetable";
 import {
   Tooltip as UiTooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useGetSessionCourseTeachersQuery } from "@/redux/features/course/session-course-teacherApi";
-import { useGetSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
-import { useGetStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
-import { useGetCourseAnnouncementsQuery } from "@/redux/features/course/course-contentApi";
+import { useGetAllSessionCourseTeachersQuery } from "@/redux/features/course/session-course-teacherApi";
+import { useGetAllSessionCoursesQuery } from "@/redux/features/course/sesion-courseApi";
+import { useGetAllStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
+import { useGetAllCourseAnnouncementsQuery } from "@/redux/features/course/course-contentApi";
 
 const normalizeList = (response) => {
   if (Array.isArray(response)) return response;
@@ -148,12 +149,13 @@ export default function TeacherDashboardPage() {
   // Line/area color follows the active color theme (accent) instead of a fixed indigo.
   const perfColor = useThemeColor("--primary", PERFORMANCE_COLOR);
 
-  const { data: myResp, isLoading: loadingCourses } = useGetSessionCourseTeachersQuery(
-    { teacher: myTeacherId, ordering: "-created_at", records: 200 },
+  const { data: myResp, isLoading: loadingCourses } = useGetAllSessionCourseTeachersQuery(
+    { teacher: myTeacherId, ordering: "-created_at" },
     { skip: !myTeacherId }
   );
-  const { data: scResp, isLoading: loadingSessionCourses } = useGetSessionCoursesQuery({ ordering: "-created_at", records: 200 });
-  const { data: annResp } = useGetCourseAnnouncementsQuery({ records: 200 });
+  const { data: scResp, isLoading: loadingSessionCourses } =
+    useGetAllSessionCoursesQuery({ ordering: "-created_at" });
+  const { data: annResp } = useGetAllCourseAnnouncementsQuery();
 
   const myCourses = useMemo(() => normalizeList(myResp), [myResp]);
   const sessionCourses = useMemo(() => normalizeList(scResp), [scResp]);
@@ -204,8 +206,8 @@ export default function TeacherDashboardPage() {
   const [selectedPerfCourseId, setSelectedPerfCourseId] = useState(null);
   const perfCourseId = selectedPerfCourseId ?? completedCourses[0]?.id ?? null;
 
-  const { data: perfResp, isFetching: loadingPerf } = useGetStudentCoursesQuery(
-    { session_course: perfCourseId, records: 500 },
+  const { data: perfResp, isFetching: loadingPerf } = useGetAllStudentCoursesQuery(
+    { session_course: perfCourseId },
     { skip: !perfCourseId }
   );
 
@@ -401,9 +403,10 @@ export default function TeacherDashboardPage() {
           </Card>
         ))}
       </div>
-
-
- #### Here i want to show routine dept wise.. only admin can change or edit routine of any dept..
+      <RoutineTimetable
+        user={user}
+        preferredSessionIds={visibleCourses.map((course) => course.session)}
+      />
 
       {/* Calendar & charts */}
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">

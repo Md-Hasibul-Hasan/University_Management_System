@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useGetYearSemestersQuery } from "@/redux/features/academics/academicsApi";
 import { useGetCourseAssessmentsQuery } from "@/redux/features/course/session-course-assessmentApi";
 import { useGetAssessmentMarksQuery, useLazyGetAssessmentMarksQuery } from "@/redux/features/course/course-contentApi";
-import { useGetStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
+import { useGetAllStudentCoursesQuery } from "@/redux/features/course/student-courseApi";
 import { useGetSessionCourseQuery } from "@/redux/features/course/sesion-courseApi";
 import { useGetMySemesterResultQuery } from "@/redux/features/result/resultApi";
 import { useSelector } from "react-redux";
@@ -77,8 +77,8 @@ export default function Page() {
 	const selectedMarks = useMemo(() => [...normalizeList(marksResponse)].sort(byStudentIdAsc), [marksResponse]);
 
 	// The logged-in student's computed course result (total / grade / GPA).
-	const { data: resultsResponse, isFetching: resultsLoading } = useGetStudentCoursesQuery(
-		{ session_course: sessionCourseId, records: 200 },
+	const { data: resultsResponse, isFetching: resultsLoading } = useGetAllStudentCoursesQuery(
+		{ session_course: sessionCourseId },
 		{ skip: !sessionCourseId }
 	);
 	const myResult = useMemo(() => {
